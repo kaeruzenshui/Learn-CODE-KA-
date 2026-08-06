@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar VIP | Kantin Pintar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --gold: #D4AF37; }
+        body { background-color: #050505; color: #f5f5f5; }
+        .text-gold { color: var(--gold); }
+        .bg-gold { background-color: var(--gold); }
+        .glass { background: rgba(20, 20, 20, 0.8); border: 1px solid rgba(212, 175, 55, 0.2); }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex items-center justify-center p-6">
+
+    <div class="w-full max-w-6xl glass rounded-3xl overflow-hidden flex flex-col md:flex-row shadow-2xl">
+        
+        <!-- Kolom Info Keuntungan -->
+        <div class="md:w-5/12 bg-[#0a0a0a] p-10 flex flex-col justify-center border-r border-gray-800">
+            <h2 class="text-3xl font-light mb-8">Keuntungan <span class="text-gold font-bold">Membership</span></h2>
+            
+            <ul class="space-y-6">
+                <li class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-full bg-yellow-900/50 text-gold flex items-center justify-center flex-shrink-0"><i class="fas fa-crown"></i></div>
+                    <div>
+                        <h4 class="font-bold text-lg">Akses Menu Rahasia</h4>
+                        <p class="text-sm text-gray-400">Nikmati pesanan menu eksklusif yang tidak tersedia untuk publik.</p>
+                    </div>
+                </li>
+                <li class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-full bg-yellow-900/50 text-gold flex items-center justify-center flex-shrink-0"><i class="fas fa-bolt"></i></div>
+                    <div>
+                        <h4 class="font-bold text-lg">Prioritas Pemesanan</h4>
+                        <p class="text-sm text-gray-400">Lewati antrean. Makanan Anda disiapkan lebih cepat oleh Chef kami.</p>
+                    </div>
+                </li>
+                <li class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-full bg-yellow-900/50 text-gold flex items-center justify-center flex-shrink-0"><i class="fas fa-percent"></i></div>
+                    <div>
+                        <h4 class="font-bold text-lg">Poin Reward Bintang 5</h4>
+                        <p class="text-sm text-gray-400">Kumpulkan poin di setiap transaksi dan tukarkan dengan hidangan premium.</p>
+                    </div>
+                </li>
+            </ul>
+
+            <div class="mt-10 pt-6 border-t border-gray-800">
+                <h4 class="text-gold font-semibold mb-2">Tata Cara Daftar:</h4>
+                <ol class="list-decimal list-inside text-sm text-gray-400 space-y-1">
+                    <li>Isi formulir pendaftaran di samping dengan data valid.</li>
+                    <li>Konfirmasi email yang dikirimkan ke kotak masuk Anda.</li>
+                    <li>Login dan mulai petualangan kuliner Anda!</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Kolom Form Daftar -->
+        <div class="md:w-7/12 p-10 flex flex-col justify-center">
+            <h2 class="text-4xl font-light mb-2">Buat <span class="text-gold font-bold">Akun</span></h2>
+            <p class="text-gray-400 mb-8">Bergabunglah dengan komunitas penikmat kuliner sejati.</p>
+            
+            <form action="login.html" class="space-y-5">
+                <div class="flex gap-4">
+                    <div class="flex-1">
+                        <label class="block text-sm text-gray-400 mb-1">Nama Depan</label>
+                        <input type="text" class="w-full bg-[#111] border border-gray-700 rounded-lg px-4 py-3 text-white focus:border-gold outline-none transition">
+                    </div>
+                    <div class="flex-1">
+                        <label class="block text-sm text-gray-400 mb-1">Nama Belakang</label>
+                        <input type="text" class="w-full bg-[#111] border border-gray-700 rounded-lg px-4 py-3 text-white focus:border-gold outline-none transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1">Email</label>
+                    <input type="email" class="w-full bg-[#111] border border-gray-700 rounded-lg px-4 py-3 text-white focus:border-gold outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1">Kata Sandi</label>
+                    <input type="password" class="w-full bg-[#111] border border-gray-700 rounded-lg px-4 py-3 text-white focus:border-gold outline-none transition">
+                </div>
+                <button type="submit" class="w-full mt-4 bg-gold text-black font-bold rounded-lg py-4 hover:bg-yellow-500 transition shadow-[0_5px_15px_rgba(212,175,55,0.3)]">
+                    DAFTAR SEKARANG
+                </button>
+                <p class="text-center text-sm text-gray-500 mt-4">Sudah punya akun? <a href="login.html" class="text-gold hover:underline">Login di sini</a></p>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

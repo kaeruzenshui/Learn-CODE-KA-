@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Produk | Kantin Pintar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --gold: #D4AF37; }
+        body { background-color: #0a0a0a; color: #f5f5f5; }
+        .text-gold { color: var(--gold); }
+        .bg-gold { background-color: var(--gold); }
+        .glass { background: rgba(25, 25, 25, 0.7); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+    <nav class="p-6 fixed w-full z-50 glass flex justify-between items-center border-b border-gray-800">
+        <a href="index.html" class="text-gray-400 hover:text-gold text-xl transition"><i class="fas fa-arrow-left mr-2"></i> Kembali</a>
+        <div class="text-xl font-bold tracking-widest text-gold"><i class="fas fa-utensils"></i></div>
+    </nav>
+
+    <section class="pt-28 pb-20 px-6 max-w-6xl mx-auto flex flex-col md:flex-row gap-12 w-full flex-1">
+        <!-- Gambar Produk -->
+        <div class="md:w-1/2 overflow-hidden rounded-2xl shadow-[0_0_40px_rgba(212,175,55,0.15)]">
+            <img id="detail-img" src="" alt="Loading..." class="w-full h-[500px] object-cover hover:scale-105 transition duration-500">
+        </div>
+        
+        <!-- Info Produk -->
+        <div class="md:w-1/2 flex flex-col justify-center">
+            <div class="inline-block px-3 py-1 bg-yellow-900/50 text-gold text-xs font-bold rounded-full w-max mb-4">CHEF'S RECOMMENDATION</div>
+            <h1 id="detail-name" class="text-4xl md:text-5xl font-light mb-2">Memuat...</h1>
+            <p id="detail-price" class="text-3xl text-gold font-bold mb-6">Rp 0</p>
+            
+            <p id="detail-desc" class="text-gray-400 leading-relaxed mb-8 text-lg">
+                Deskripsi sedang dimuat...
+            </p>
+            
+            <!-- Tombol Interaktif -->
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button onclick="addToCartAndStay()" class="flex-1 py-4 border border-gold text-gold text-center font-bold rounded-xl hover:bg-gold hover:text-black transition">
+                    <i class="fas fa-cart-plus mr-2"></i> Masukkan Keranjang
+                </button>
+                <button onclick="buyNow()" class="flex-1 py-4 bg-gold text-black text-center font-bold rounded-xl hover:bg-yellow-500 transition shadow-[0_10px_20px_rgba(212,175,55,0.3)]">
+                    Beli Sekarang <i class="fas fa-bolt ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Notifikasi -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-gold text-black px-6 py-3 rounded-xl font-bold transition transform translate-y-20 opacity-0 z-50">
+        <i class="fas fa-check-circle mr-2"></i> Berhasil masuk keranjang!
+    </div>
+
+    <script>
+        // Data Produk Lengkap dengan Deskripsi
+        const products = [
+            { id: 1, name: "Cimol", price: 5000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgbeDMK5okmdTel3dQ-83C11na7NRhI-4Z_9urmA83Ow&s=10", desc: "Dipanggang secara presisi dengan teknik sous-vide, menghasilkan tingkat kematangan medium-rare yang sempurna. Disajikan dengan saus truffle mushroom autentik." },
+            { id: 2, name: "Ayam Geprek", price: 10000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTG2dgQQl_mZ0rwteaVKChb8dHUdtbZjnDhS5QW1MwQJQ&s=10", desc: "Ayam goreng tepung krispi yang dihancurkan bersama sambal bawang pedas nampol. Cocok untuk pecinta tantangan rasa." },
+            { id: 3, name: "Indomie Goreng", price: 7000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQtMItkS1w0oIBuVpv3b9mBgz6Hasr7hjLCrdsXb_Ur-A&s=10", desc: "Mienya kenyal dengan bumbu rahasia yang di-upgrade ala chef bintang 5, disajikan dengan telur setengah matang." },
+            { id: 4, name: "Indomie kuah", price: 7000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTQ0oU7BEUaMh6HboNGxGBIu6HjY5NX99O_FzMYmGq5IQ&s=10", desc: "Kuah kari kental yang kaya rempah, menghangatkan perut dan memanjakan lidah Anda." },
+            { id: 5, name: "Batagor", price: 5000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShueDudO7UY-pLRvT0INulyWUf9oObhvjTpb52CeCguA&s=10", desc: "Porsi jumbo isi dua! Dilengkapi dengan toping sosis, bakso, dan sayuran segar." },
+            { id: 6, name: "Es Teh Jumbo", price: 4000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTETBbgeOID0HJW6P3f_24V7NWSQETLyN6H-PpdjadcXw&s=10", desc: "Nasi goreng hitam legam dari tinta cumi segar, dimasak dengan wok-hei untuk aroma asap yang memikat." },
+            { id: 7, name: "Jus Mangga", price: 5000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgX2sGHQVAUTnGlKUp3jw1CefFSMLqY5xmdthp26ea3g&s=10 No India India India India", desc: "Mangga harumanis pilihan yang diblender halus tanpa pemanis buatan. Segar tiada tara." },
+            { id: 8, name: "Jus Alpukat", price: 5000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzmdu_l805vnw7A08J4mHKu-1mOOr0Dq8P6BNqOqqoTw&s=10", desc: "Alpukat mentega murni dengan lumeran kental manis cokelat premium di sekeliling gelas." },
+            { id: 9, name: "Es Kopi Susu", price: 5000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSxybY5aMqzX7PVjdp4zpd0QTngd78-aMrl1KsQ8snkZg&s=10", desc: "Perpaduan espresso arabika, susu segar, dan legitnya gula aren asli nusantara." },
+            { id: 10, name: "Susu Ultramilk", price: 5000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOVLkb6K_vPuMNgh34zbzg1QEAVqTGUuKalf_uDnthtQ&s=10", desc: "Bubuk teh hijau Uji Matcha dari Jepang diseduh dengan susu bertekstur velvet." }
+        ];
+
+        // Membaca ID dari URL (?id=X)
+        const params = new URLSearchParams(window.location.search);
+        let productId = parseInt(params.get('id'));
+
+        // Jika tidak ada ID, default ke produk 1
+        if (!productId || isNaN(productId)) productId = 1;
+
+        // Mencari data produk
+        const product = products.find(p => p.id === productId);
+
+        // Menampilkan data ke layar
+        window.onload = () => {
+            if(product) {
+                document.getElementById('detail-img').src = product.img;
+                document.getElementById('detail-name').innerText = product.name;
+                document.getElementById('detail-price').innerText = "Rp " + product.price.toLocaleString('id-ID');
+                document.getElementById('detail-desc').innerText = product.desc;
+            }
+        };
+
+        // Fungsi Tambah Keranjang
+        function processAddToCart() {
+            let cart = JSON.parse(localStorage.getItem('kantinCart')) || [];
+            let item = cart.find(i => i.id === product.id);
+            if (item) {
+                item.qty += 1;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            localStorage.setItem('kantinCart', JSON.stringify(cart));
+        }
+
+        function addToCartAndStay() {
+            processAddToCart();
+            const toast = document.getElementById('toast');
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2000);
+        }
+
+        // Fungsi Beli Sekarang (Masuk keranjang & pindah ke pembayaran)
+        function buyNow() {
+            processAddToCart();
+            window.location.href = 'pemesanan.html';
+        }
+    </script>
+</body>
+</html>

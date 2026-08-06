@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kantin Pintar | Cita Rasa Bintang 5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --gold: #D4AF37; }
+        body { background-color: #0a0a0a; color: #f5f5f5; scroll-behavior: smooth; }
+        .text-gold { color: var(--gold); }
+        .bg-gold { background-color: var(--gold); }
+        .card-3d { transition: transform 0.5s, box-shadow 0.5s; transform-style: preserve-3d; }
+        .card-3d:hover { transform: translateY(-12px) scale(1.02); }
+        .glass { background: rgba(25, 25, 25, 0.7); backdrop-filter: blur(10px); }
+        .category-item.active { color: var(--gold); font-weight: bold; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navigation Bar -->
+    <nav class="fixed w-full z-50 glass px-6 py-4 flex justify-between items-center border-b border-gray-800">
+        <a href="index.html" class="text-2xl font-bold tracking-widest text-gold"><i class="fas fa-utensils mr-2"></i>KANTIN<span class="text-white">PINTAR</span></a>
+        <div class="hidden md:flex space-x-6 items-center">
+            <a href="index.html" class="text-gold">Beranda</a>
+            <a href="daftar.html" class="hover:text-gold transition">Daftar</a>
+            <a href="keranjang.html" class="text-xl hover:text-gold transition relative">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cart-badge" class="absolute -top-2 -right-2 bg-red-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold">0</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Section -->
+    <section id="menu" class="pt-32 pb-16 px-6 max-w-7xl mx-auto flex flex-col md:flex-row gap-10">
+        
+        <!-- Sidebar Filters -->
+        <aside class="md:w-1/4 space-y-8 glass p-6 rounded-2xl h-fit sticky top-24">
+            <div>
+                <h3 class="text-gold font-semibold text-xl mb-4 border-b border-gray-700 pb-2">Kategori</h3>
+                <ul class="space-y-3 text-gray-300">
+                    <li onclick="filterCategory('all')" id="cat-all" class="category-item active cursor-pointer hover:text-gold transition flex justify-between"><span>Semua</span> <span>(10)</span></li>
+                    <li onclick="filterCategory('makanan')" id="cat-makanan" class="category-item cursor-pointer hover:text-gold transition flex justify-between"><span>Makanan</span> <span>(6)</span></li>
+                    <li onclick="filterCategory('minuman')" id="cat-minuman" class="category-item cursor-pointer hover:text-gold transition flex justify-between"><span>Minuman</span> <span>(4)</span></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-gold font-semibold text-xl mb-4 border-b border-gray-700 pb-2">Filter Harga</h3>
+                <!-- Fitur Jarak Harga -->
+                <input type="range" id="price-range" min="15000" max="150000" step="5000" value="150000" class="w-full accent-[#D4AF37]">
+                <div class="flex justify-between text-sm text-gray-400 mt-2">
+                    <span>Rp 15.000</span>
+                    <span id="price-max-label" class="text-gold font-bold">Rp 150.000</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Product List -->
+        <div class="md:w-3/4">
+            <h2 class="text-3xl font-light mb-8">Pilihan <span class="text-gold font-bold">Chef</span></h2>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-8" id="product-container">
+                <!-- Menu akan dimuat dari JS di sini -->
+            </div>
+            
+            <!-- Pagination Controls -->
+            <div class="flex justify-center items-center mt-12 space-x-3" id="pagination-container">
+                <!-- Tombol Halaman dari JS di sini -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Notifikasi Sukses Masuk Keranjang -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-gold text-black px-6 py-3 rounded-xl font-bold transition transform translate-y-20 opacity-0 z-50">
+        <i class="fas fa-check-circle mr-2"></i> Masuk Keranjang!
+    </div>
+
+    <!-- SCRIPT LOGIKA JAVASCRIPT -->
+    <script>
+        // Data Menu (Diubah menjadi format angka untuk filter harga)
+        const products = [
+           { id: 1, name: "Cimol", price: 5000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgbeDMK5okmdTel3dQ-83C11na7NRhI-4Z_9urmA83Ow&s=10", desc: "Dipanggang secara presisi dengan teknik sous-vide, menghasilkan tingkat kematangan medium-rare yang sempurna. Disajikan dengan saus truffle mushroom autentik." },
+            { id: 2, name: "Ayam Geprek", price: 10000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTG2dgQQl_mZ0rwteaVKChb8dHUdtbZjnDhS5QW1MwQJQ&s=10", desc: "Ayam goreng tepung krispi yang dihancurkan bersama sambal bawang pedas nampol. Cocok untuk pecinta tantangan rasa." },
+            { id: 3, name: "Indomie Goreng", price: 7000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQtMItkS1w0oIBuVpv3b9mBgz6Hasr7hjLCrdsXb_Ur-A&s=10", desc: "Mienya kenyal dengan bumbu rahasia yang di-upgrade ala chef bintang 5, disajikan dengan telur setengah matang." },
+            { id: 4, name: "Indomie kuah", price: 7000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTQ0oU7BEUaMh6HboNGxGBIu6HjY5NX99O_FzMYmGq5IQ&s=10", desc: "Kuah kari kental yang kaya rempah, menghangatkan perut dan memanjakan lidah Anda." },
+            { id: 5, name: "Batagor", price: 5000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShueDudO7UY-pLRvT0INulyWUf9oObhvjTpb52CeCguA&s=10", desc: "Porsi jumbo isi dua! Dilengkapi dengan toping sosis, bakso, dan sayuran segar." },
+            { id: 6, name: "Es Teh Jumbo", price: 4000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTETBbgeOID0HJW6P3f_24V7NWSQETLyN6H-PpdjadcXw&s=10", desc: "Nasi goreng hitam legam dari tinta cumi segar, dimasak dengan wok-hei untuk aroma asap yang memikat." },
+            { id: 7, name: "Jus Mangga", price: 5000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgX2sGHQVAUTnGlKUp3jw1CefFSMLqY5xmdthp26ea3g&s=10 No India India India India", desc: "Mangga harumanis pilihan yang diblender halus tanpa pemanis buatan. Segar tiada tara." },
+            { id: 8, name: "Jus Alpukat", price: 5000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzmdu_l805vnw7A08J4mHKu-1mOOr0Dq8P6BNqOqqoTw&s=10", desc: "Alpukat mentega murni dengan lumeran kental manis cokelat premium di sekeliling gelas." },
+            { id: 9, name: "Es Kopi Susu", price: 5000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSxybY5aMqzX7PVjdp4zpd0QTngd78-aMrl1KsQ8snkZg&s=10", desc: "Perpaduan espresso arabika, susu segar, dan legitnya gula aren asli nusantara." },
+            { id: 10, name: "Susu Ultramilk", price: 5000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOVLkb6K_vPuMNgh34zbzg1QEAVqTGUuKalf_uDnthtQ&s=10", desc: "Bubuk teh hijau Uji Matcha dari Jepang diseduh dengan susu bertekstur velvet." }
+        ];
+
+        let currentCategory = 'all';
+        let maxPrice = 150000;
+        let currentPage = 1;
+        const itemsPerPage = 5; // Paginasi: 5 Menu per Halaman
+
+        window.onload = () => {
+            updateCartBadge();
+            renderMenu();
+
+            // Mendeteksi perubahan pada slider filter harga
+            document.getElementById('price-range').addEventListener('input', (e) => {
+                maxPrice = parseInt(e.target.value);
+                document.getElementById('price-max-label').innerText = "Rp " + maxPrice.toLocaleString('id-ID');
+                currentPage = 1; // Kembali ke hal 1 saat filter diganti
+                renderMenu();
+            });
+        };
+
+        function filterCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.category-item').forEach(el => el.classList.remove('active'));
+            document.getElementById(`cat-${cat}`).classList.add('active');
+            currentPage = 1;
+            renderMenu();
+        }
+
+        // FUNGSI RENDER MENU & PAGINASI
+        function renderMenu() {
+            // Saring (Filter) Berdasarkan Harga & Kategori
+            const filtered = products.filter(p => (currentCategory === 'all' || p.category === currentCategory) && p.price <= maxPrice);
+            
+            const container = document.getElementById('product-container');
+            const pagContainer = document.getElementById('pagination-container');
+            container.innerHTML = '';
+
+            // Hitung Halaman
+            const totalPages = Math.ceil(filtered.length / itemsPerPage);
+            const start = (currentPage - 1) * itemsPerPage;
+            const currentItems = filtered.slice(start, start + itemsPerPage);
+
+            // Tampilkan Item
+            currentItems.forEach(p => {
+                container.innerHTML += `
+                    <div class="card-3d bg-[#151515] rounded-2xl overflow-hidden">
+<img src="${p.img}" class="w-full h-48 object-cover cursor-pointer" onclick="window.location.href='detail.html?id=${p.id}'">                        <div class="p-5">
+<h3 class="text-xl font-semibold cursor-pointer hover:text-gold transition" onclick="window.location.href='detail.html?id=${p.id}'">${p.name}</h3>                            <p class="text-gold font-bold text-lg mb-4">Rp ${p.price.toLocaleString('id-ID')}</p>
+                            <button onclick="addToCart(${p.id})" class="w-full py-2 bg-gold text-black rounded-lg font-bold hover:bg-yellow-500 transition">
+                                <i class="fas fa-plus"></i> Tambah ke Keranjang
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Tampilkan Tombol Halaman (1, 2)
+            pagContainer.innerHTML = '';
+            for (let i = 1; i <= totalPages; i++) {
+                pagContainer.innerHTML += `
+                    <button onclick="changePage(${i})" class="w-10 h-10 rounded-full flex items-center justify-center font-bold ${currentPage === i ? 'bg-gold text-black' : 'border border-gray-600 text-white hover:bg-gold hover:text-black'}">${i}</button>
+                `;
+            }
+        }
+
+        function changePage(page) {
+            currentPage = page;
+            renderMenu();
+            document.getElementById('menu').scrollIntoView(); // Gulir ke atas daftar menu
+        }
+
+        // FUNGSI TAMBAH KE KERANJANG
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            let cart = JSON.parse(localStorage.getItem('kantinCart')) || [];
+            
+            let item = cart.find(i => i.id === id);
+            if (item) {
+                item.qty += 1; // Jika sudah ada, tambah jumlah
+            } else {
+                cart.push({ ...product, qty: 1 }); // Jika baru, masukkan ke keranjang
+            }
+
+            localStorage.setItem('kantinCart', JSON.stringify(cart));
+            updateCartBadge();
+            
+            // Tampilkan notifikasi
+            const toast = document.getElementById('toast');
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2000);
+        }
+
+        function updateCartBadge() {
+            const cart = JSON.parse(localStorage.getItem('kantinCart')) || [];
+            document.getElementById('cart-badge').innerText = cart.reduce((sum, item) => sum + item.qty, 0);
+        }
+    </script>
+</body>
+</html>
